@@ -69,13 +69,13 @@ TEST(t_dlt_message_print_ascii_with_json_filter, normal)
 /* Begin Method: dlt_common::dlt_message_print_ascii with json filter*/
 TEST(t_dlt_message_print_ascii_with_json_filter_v2, normal)
 {
-    DltFileV2 file;
+    DltFile file;
     DltFilter filter;
     static char text[DLT_DAEMON_TEXTSIZE];
 
     /* Get PWD so file can be used*/
     char pwd[100];
-    char openfile[114];
+    char openfile[123];
 
     /* ignore returned value from getcwd */
     if (getcwd(pwd, 100) == NULL) { }
@@ -87,10 +87,10 @@ TEST(t_dlt_message_print_ascii_with_json_filter_v2, normal)
 
     /* Normal Use-Case, expect 0 */
     EXPECT_LE(DLT_RETURN_OK, dlt_file_init_v2(&file, 0));
-    EXPECT_LE(DLT_RETURN_OK, dlt_filter_init_v2(&filter, 0));
-    EXPECT_LE(DLT_RETURN_OK, dlt_json_filter_load_v2(&filter, openfilter, 0));
-    EXPECT_LE(DLT_RETURN_OK, dlt_file_set_filter_v2(&file, &filter, 0));
-    EXPECT_LE(DLT_RETURN_OK, dlt_file_open_v2(&file, openfile, 0));
+    EXPECT_LE(DLT_RETURN_OK, dlt_filter_init(&filter, 0));
+    EXPECT_LE(DLT_RETURN_OK, dlt_json_filter_load(&filter, openfilter, 0));
+    EXPECT_LE(DLT_RETURN_OK, dlt_file_set_filter(&file, &filter, 0));
+    EXPECT_LE(DLT_RETURN_OK, dlt_file_open(&file, openfile, 0));
 
     char tmp[DLT_ID_SIZE + 1];
     strncpy(tmp, filter.apid[0], DLT_ID_SIZE);
@@ -110,16 +110,16 @@ TEST(t_dlt_message_print_ascii_with_json_filter_v2, normal)
     EXPECT_EQ(20, filter.payload_min[2]);
     EXPECT_EQ(50, filter.payload_max[2]);
 
-    while (dlt_file_read_v2(&file, 0) >= 0) { }
+    while (dlt_file_read(&file, 0) >= 0) { }
 
     for (int i = 0; i < file.counter; i++) {
         EXPECT_LE(DLT_RETURN_OK, dlt_file_message(&file, i, 0));
-        EXPECT_LE(DLT_RETURN_OK, dlt_message_print_ascii_v2(&file.msg, text, DLT_DAEMON_TEXTSIZE, 0));
+        EXPECT_LE(DLT_RETURN_OK, dlt_message_print_ascii_v2(&file.msgv2, text, DLT_DAEMON_TEXTSIZE, 0));
     }
 
     for (int i = 0; i < file.counter; i++) {
         EXPECT_LE(DLT_RETURN_OK, dlt_file_message(&file, i, 0));
-        EXPECT_LE(DLT_RETURN_OK, dlt_message_print_ascii_v2(&file.msg, text, DLT_DAEMON_TEXTSIZE, 1));
+        EXPECT_LE(DLT_RETURN_OK, dlt_message_print_ascii_v2(&file.msgv2, text, DLT_DAEMON_TEXTSIZE, 1));
     }
 
     EXPECT_LE(DLT_RETURN_OK, dlt_file_free_v2(&file, 0));
