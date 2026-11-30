@@ -661,11 +661,7 @@ int dlt_logstorage_open_log_file(
                 config->working_file_name = strdup(file_name);
             }
 
-            /* If there is already wrap-up, check the existence of file
-             * remove it and reopen it.
-             * In this case number of log file won't be increased*/
-            if (config->wrap_id && stat(absolute_file_path, &s) == 0) {
-                remove(absolute_file_path);
+            if (config->wrap_id && remove(absolute_file_path) == 0) {
                 num_log_files -= 1;
                 dlt_vlog(
                     LOG_DEBUG, "%s: Remove '%s' (num_log_files: %u, config->num_files:%u)\n", __func__,
