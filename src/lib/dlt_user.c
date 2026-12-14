@@ -6765,68 +6765,11 @@ DltReturnValue dlt_user_log_resend_buffer(void)
             dlt_mutex_unlock();
         }
     } else if (dlt_user.appID2len != 0) {
-        /* Initialize resend buffer for version 2*/
-        DltHtyp2ContentType msgcontent;
-        if (dlt_user.verbose_mode == 1) {
-            msgcontent = DLT_VERBOSE_DATA_MSG;
-        } else {
-            msgcontent = DLT_NON_VERBOSE_DATA_MSG;
-        }
-
         for (num = 0; num < count; num++) {
             dlt_mutex_lock();
             size = dlt_buffer_copy(&(dlt_user.startup_buffer), dlt_user.resend_buffer, dlt_user.log_buf_len);
 
             if (size > 0) {
-                DltUserHeader* userheader = (DltUserHeader*)(dlt_user.resend_buffer);
-
-                /* Add application id to the messages of needed*/
-                if (dlt_user_check_userheader(userheader)) {
-                    switch (userheader->message) {
-                    case DLT_USER_MESSAGE_REGISTER_CONTEXT: {
-                        DltUserControlMsgRegisterContextV2 usercontextv2;
-                        char resend_apid[DLT_V2_ID_SIZE];
-                        usercontextv2.apid = resend_apid;
-                        usercontextv2.apidlen = dlt_user.appID2len;
-                        dlt_set_id_v2(usercontextv2.apid, dlt_user.appID2, dlt_user.appID2len);
-
-                        memcpy(dlt_user.resend_buffer + sizeof(DltUserHeader), &(usercontextv2.apidlen), 1);
-                        if (usercontextv2.apid != NULL && usercontextv2.apidlen > 0) {
-                            memcpy(
-                                dlt_user.resend_buffer + sizeof(DltUserHeader) + 1, usercontextv2.apid,
-                                usercontextv2.apidlen);
-                        }
-                        break;
-                    }
-                    case DLT_USER_MESSAGE_LOG: {
-                        int offset = 0;
-                        DltExtendedHeaderV2 extendedheaderv2;
-                        char resend_apid2[DLT_V2_ID_SIZE];
-                        extendedheaderv2.apid = resend_apid2;
-                        extendedheaderv2.apidlen = dlt_user.appID2len;
-                        dlt_set_id_v2(extendedheaderv2.apid, dlt_user.appID2, dlt_user.appID2len);
-                        if (dlt_user.with_ecu_id) {
-                            offset = dlt_user.ecuID2len + 1;
-                        };
-                        memcpy(
-                            dlt_user.resend_buffer + sizeof(DltUserHeader) + BASE_HEADER_V2_FIXED_SIZE
-                                + dlt_message_get_extraparameters_size_v2(msgcontent) + offset,
-                            &(extendedheaderv2.apidlen), 1);
-
-                        if (extendedheaderv2.apid != NULL && extendedheaderv2.apidlen > 0) {
-                            memcpy(
-                                dlt_user.resend_buffer + sizeof(DltUserHeader) + BASE_HEADER_V2_FIXED_SIZE
-                                    + dlt_message_get_extraparameters_size_v2(msgcontent) + offset + 1,
-                                extendedheaderv2.apid, extendedheaderv2.apidlen);
-                        }
-                        break;
-                    }
-                    default: {
-                        break;
-                    }
-                    }
-                }
-
 #ifdef DLT_SHM_ENABLE
                 dlt_shm_push(
                     &dlt_user.dlt_shm, dlt_user.resend_buffer + sizeof(DltUserHeader), size - sizeof(DltUserHeader), 0,
