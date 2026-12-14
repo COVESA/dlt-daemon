@@ -3,6 +3,10 @@
 
 [![Build Status](https://github.com/COVESA/dlt-daemon/actions/workflows/cmake-ctest.yml/badge.svg)]( https://github.com/COVESA/dlt-daemon/actions/workflows/cmake-ctest.yml)
 [![CodeQL](https://github.com/COVESA/dlt-daemon/actions/workflows/codeql-analysis.yml/badge.svg?branch=master)](https://github.com/COVESA/dlt-daemon/actions/workflows/codeql-analysis.yml)
+[![clang-format](https://github.com/COVESA/dlt-daemon/actions/workflows/clang-format.yml/badge.svg?branch=master)](https://github.com/COVESA/dlt-daemon/actions/workflows/clang-format.yml)
+[![macOS build](https://github.com/COVESA/dlt-daemon/actions/workflows/macos-build.yml/badge.svg?branch=master)](https://github.com/COVESA/dlt-daemon/actions/workflows/macos-build.yml)
+[![MSYS2 build](https://github.com/COVESA/dlt-daemon/actions/workflows/MSYS2.yaml/badge.svg?branch=master)](https://github.com/COVESA/dlt-daemon/actions/workflows/MSYS2.yaml)
+[![QNX build](https://github.com/COVESA/dlt-daemon/actions/workflows/qnx-build.yml/badge.svg?branch=master)](https://github.com/COVESA/dlt-daemon/actions/workflows/qnx-build.yml)
 [![Page-build-deployment](https://github.com/COVESA/dlt-daemon/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/COVESA/dlt-daemon/actions/workflows/pages/pages-build-deployment)
 
 **Code coverage reports online** 📄 [LCOV - code coverage report](https://COVESA.github.io/dlt-daemon/dlt_lcov_report/index.html)
