@@ -6738,15 +6738,15 @@ DltReturnValue dlt_user_log_resend_buffer(void)
                 }
 
 #ifdef DLT_SHM_ENABLE
-                dlt_shm_push(
-                    &dlt_user.dlt_shm, dlt_user.resend_buffer + sizeof(DltUserHeader), size - sizeof(DltUserHeader), 0,
-                    0, 0, 0);
-
-                ret = dlt_user_log_out3(
-                    dlt_user.dlt_log_handle, dlt_user.resend_buffer, sizeof(DltUserHeader), 0, 0, 0, 0);
-#else  /* DLT_SHM_ENABLE */
-                ret = dlt_user_log_out3(dlt_user.dlt_log_handle, dlt_user.resend_buffer, (size_t)size, 0, 0, 0, 0);
+                /* dlt-daemon reads only log messages from shared memory */
+                if (userheader->message == DLT_USER_MESSAGE_LOG) {
+                    dlt_shm_push(
+                        &dlt_user.dlt_shm, dlt_user.resend_buffer + sizeof(DltUserHeader), size - sizeof(DltUserHeader),
+                        0, 0, 0, 0);
+                    size = sizeof(DltUserHeader);
+                }
 #endif /* DLT_SHM_ENABLE */
+                ret = dlt_user_log_out3(dlt_user.dlt_log_handle, dlt_user.resend_buffer, (size_t)size, 0, 0, 0, 0);
                 /* in case of error, keep message in ringbuffer */
                 if (ret == DLT_RETURN_OK) {
                     dlt_buffer_remove(&(dlt_user.startup_buffer));
