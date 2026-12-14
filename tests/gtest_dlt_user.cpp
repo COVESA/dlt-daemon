@@ -4747,6 +4747,29 @@ TEST(t_dlt_register_app, nullpointer)
     EXPECT_GE(DLT_RETURN_ERROR, dlt_register_app(NULL, "dlt_user.c tests"));
 }
 
+#ifndef DLT_SHM_ENABLE
+TEST(t_dlt_register_app, resend_buffer)
+{
+    DltContext context;
+    int total_size = 0;
+    int registered_size = 0;
+    int used_size = 0;
+
+    EXPECT_LE(DLT_RETURN_OK, dlt_register_context(&context, "TEST", "dlt_user.c t_dlt_register_app resend_buffer"));
+    EXPECT_EQ(DLT_RETURN_OK, dlt_user_check_buffer(&total_size, &registered_size));
+    EXPECT_LE(DLT_RETURN_OK, dlt_log_string(&context, DLT_LOG_WARN, "before dlt_register_app"));
+    EXPECT_EQ(DLT_RETURN_OK, dlt_user_check_buffer(&total_size, &used_size));
+    EXPECT_LT(registered_size, used_size);
+
+    EXPECT_LE(DLT_RETURN_OK, dlt_register_app("TUSR", "dlt_user.c tests"));
+    EXPECT_EQ(DLT_RETURN_OK, dlt_user_check_buffer(&total_size, &used_size));
+    EXPECT_EQ(0, used_size);
+
+    EXPECT_LE(DLT_RETURN_OK, dlt_unregister_context(&context));
+    EXPECT_LE(DLT_RETURN_OK, dlt_unregister_app());
+}
+#endif /* DLT_SHM_ENABLE */
+
 /*/////////////////////////////////////// */
 /* t_dlt_unregister_app */
 TEST(t_dlt_unregister_app, normal)
