@@ -4590,7 +4590,7 @@ int dlt_daemon_process_user_message_log(DltDaemon* daemon, DltDaemonLocal* daemo
         if (size <= 0)
             break;
 
-        ret = dlt_message_read(&(daemon_local->msg), daemon_local->recv_buf_shm, size, 0, verbose);
+        ret = dlt_message_read(&(daemon_local->msg), daemon_local->recv_buf_shm, (unsigned int)size, 0, verbose);
 
         if (DLT_MESSAGE_ERROR_OK != ret) {
             dlt_shm_remove(&(daemon_local->dlt_shm));

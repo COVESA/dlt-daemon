@@ -4965,7 +4965,8 @@ DltReturnValue dlt_user_log_send_log(DltContextData* log, const int mtype, int* 
             if (dlt_user.dlt_log_handle != -1)
                 dlt_shm_push(
                     &dlt_user.dlt_shm, msg.headerbuffer + sizeof(DltStorageHeader),
-                    msg.headersize - sizeof(DltStorageHeader), log->buffer, log->size, 0, 0);
+                    (unsigned int)msg.headersize - (unsigned int)sizeof(DltStorageHeader), log->buffer,
+                    (unsigned int)log->size, 0, 0);
 
             ret = dlt_user_log_out3(dlt_user.dlt_log_handle, &(userheader), sizeof(DltUserHeader), 0, 0, 0, 0);
 #else
@@ -5450,7 +5451,8 @@ DltReturnValue dlt_user_log_send_log_v2(
             if (dlt_user.dlt_log_handle != -1)
                 dlt_shm_push(
                     &dlt_user.dlt_shm, msg.headerbufferv2 + msg.storageheadersizev2,
-                    msg.headersizev2 - msg.storageheadersizev2, log->buffer, log->size, 0, 0);
+                    (unsigned int)msg.headersizev2 - (unsigned int)msg.storageheadersizev2, log->buffer,
+                    (unsigned int)log->size, 0, 0);
 
             ret = dlt_user_log_out3(dlt_user.dlt_log_handle, &(userheader), sizeof(DltUserHeader), 0, 0, 0, 0);
 #else
@@ -6747,8 +6749,8 @@ DltReturnValue dlt_user_log_resend_buffer(void)
                 /* dlt-daemon reads only log messages from shared memory */
                 if (userheader->message == DLT_USER_MESSAGE_LOG) {
                     dlt_shm_push(
-                        &dlt_user.dlt_shm, dlt_user.resend_buffer + sizeof(DltUserHeader), size - sizeof(DltUserHeader),
-                        0, 0, 0, 0);
+                        &dlt_user.dlt_shm, dlt_user.resend_buffer + sizeof(DltUserHeader),
+                        (unsigned int)size - (unsigned int)sizeof(DltUserHeader), 0, 0, 0, 0);
                     size = sizeof(DltUserHeader);
                 }
 #endif /* DLT_SHM_ENABLE */
@@ -6778,8 +6780,8 @@ DltReturnValue dlt_user_log_resend_buffer(void)
             if (size > 0) {
 #ifdef DLT_SHM_ENABLE
                 dlt_shm_push(
-                    &dlt_user.dlt_shm, dlt_user.resend_buffer + sizeof(DltUserHeader), size - sizeof(DltUserHeader), 0,
-                    0, 0, 0);
+                    &dlt_user.dlt_shm, dlt_user.resend_buffer + sizeof(DltUserHeader),
+                    (unsigned int)size - (unsigned int)sizeof(DltUserHeader), 0, 0, 0, 0);
 
                 ret = dlt_user_log_out3(
                     dlt_user.dlt_log_handle, dlt_user.resend_buffer, sizeof(DltUserHeader), 0, 0, 0, 0);
