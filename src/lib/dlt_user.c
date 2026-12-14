@@ -6700,7 +6700,7 @@ DltReturnValue dlt_user_log_resend_buffer(void)
     count = dlt_buffer_get_message_count(&(dlt_user.startup_buffer));
     dlt_mutex_unlock();
 
-    if (dlt_user.appID[0] == '\0') {
+    if (dlt_user.appID[0] != '\0') {
         for (num = 0; num < count; num++) {
             dlt_mutex_lock();
             size = dlt_buffer_copy(&(dlt_user.startup_buffer), dlt_user.resend_buffer, dlt_user.log_buf_len);
@@ -6721,13 +6721,19 @@ DltReturnValue dlt_user_log_resend_buffer(void)
                         break;
                     }
                     case DLT_USER_MESSAGE_LOG: {
-                        DltExtendedHeader* extendedHeader =
-                            (DltExtendedHeader*)(dlt_user.resend_buffer + sizeof(DltUserHeader)
-                                                 + sizeof(DltStandardHeader) + sizeof(DltStandardHeaderExtra));
+                        DltStandardHeader* standardheader =
+                            (DltStandardHeader*)(dlt_user.resend_buffer + sizeof(DltUserHeader));
+                        size_t offset = sizeof(DltUserHeader) + sizeof(DltStandardHeader)
+                                        + DLT_STANDARD_HEADER_EXTRA_SIZE(standardheader->htyp);
 
-                        if (((extendedHeader) != 0)
-                            && (extendedHeader->apid[0] == '\0')) /* if application id is empty, add it */
-                            dlt_set_id(extendedHeader->apid, dlt_user.appID);
+                        /* if application id is empty, add it */
+                        if (DLT_IS_HTYP_UEH(standardheader->htyp)
+                            && ((size_t)size >= offset + sizeof(DltExtendedHeader))) {
+                            DltExtendedHeader* extendedHeader = (DltExtendedHeader*)(dlt_user.resend_buffer + offset);
+
+                            if (extendedHeader->apid[0] == '\0')
+                                dlt_set_id(extendedHeader->apid, dlt_user.appID);
+                        }
 
                         break;
                     }
