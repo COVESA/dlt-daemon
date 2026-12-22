@@ -53,6 +53,7 @@
 *******************************************************************************/
 
 #include <stdio.h>
+#include <string.h>
 #include <gtest/gtest.h>
 #include <limits.h>
 #include <syslog.h>
@@ -1510,6 +1511,58 @@ TEST(t_dlt_message_read_v2, nullpointer)
     EXPECT_GE(DLT_RETURN_ERROR, dlt_message_read_v2(&file.msgv2, NULL, 0, 0, 0));
     EXPECT_GE(DLT_RETURN_ERROR, dlt_message_read_v2(&file.msgv2, (uint8_t*)&buf, 0, 0, 0));
 }
+TEST(t_dlt_message_read_v2, truncated_tag_name)
+{
+    uint8_t buffer[BASE_HEADER_V2_FIXED_SIZE + DLT_SIZE_VERBOSE_DATA_MSG + 2 + (DLT_V2_ID_SIZE - 1)];
+    DltBaseHeaderV2 base;
+    DltMessageV2 msg;
+    int ret;
+
+    memset(buffer, 0, sizeof(buffer));
+    memset(&base, 0, sizeof(base));
+    base.htyp2 = DLT_HTYP2_PROTOCOL_VERSION2 | DLT_HTYP2_WTGS | DLT_VERBOSE_DATA_MSG;
+    base.len = DLT_HTOBE_16(sizeof(buffer) + 1);
+    memcpy(buffer, &base, sizeof(base));
+
+    size_t offset = BASE_HEADER_V2_FIXED_SIZE + DLT_SIZE_VERBOSE_DATA_MSG;
+    buffer[offset++] = 1; /* one tag */
+    buffer[offset++] = DLT_V2_ID_SIZE; /* tag length 255, but only 254 name bytes follow */
+    memset(buffer + offset, 'A', DLT_V2_ID_SIZE - 1);
+
+    EXPECT_EQ(DLT_RETURN_OK, dlt_message_init_v2(&msg, 0));
+    ret = dlt_message_read_v2(&msg, buffer, sizeof(buffer), 0, 0);
+    EXPECT_LT(ret, DLT_MESSAGE_ERROR_OK);
+    EXPECT_EQ(DLT_RETURN_OK, dlt_message_free_v2(&msg, 0));
+}
+
+TEST(t_dlt_message_header_v2, max_length_tag_name)
+{
+    uint8_t buffer[BASE_HEADER_V2_FIXED_SIZE + DLT_SIZE_VERBOSE_DATA_MSG + 2 + DLT_V2_ID_SIZE];
+    DltBaseHeaderV2 base;
+    DltMessageV2 msg;
+    char text[1024];
+    int ret;
+
+    memset(buffer, 0, sizeof(buffer));
+    memset(&base, 0, sizeof(base));
+    base.htyp2 = DLT_HTYP2_PROTOCOL_VERSION2 | DLT_HTYP2_WTGS | DLT_VERBOSE_DATA_MSG;
+    base.len = DLT_HTOBE_16(sizeof(buffer));
+    memcpy(buffer, &base, sizeof(base));
+
+    size_t offset = BASE_HEADER_V2_FIXED_SIZE + DLT_SIZE_VERBOSE_DATA_MSG;
+    buffer[offset++] = 1; /* one tag */
+    buffer[offset++] = DLT_V2_ID_SIZE; /* maximum tag length */
+    memset(buffer + offset, 'A', DLT_V2_ID_SIZE);
+
+    EXPECT_EQ(DLT_RETURN_OK, dlt_message_init_v2(&msg, 0));
+    ret = dlt_message_read_v2(&msg, buffer, sizeof(buffer), 0, 0);
+    EXPECT_EQ(DLT_MESSAGE_ERROR_OK, ret);
+    ret = dlt_message_header_v2(&msg, text, sizeof(text), 0);
+    EXPECT_EQ(DLT_RETURN_OK, ret);
+    EXPECT_LT(strlen(text), sizeof(text));
+    EXPECT_EQ(DLT_RETURN_OK, dlt_message_free_v2(&msg, 0));
+}
+
 /* End Method:dlt_common::dlt_message_read_v2 */
 
 

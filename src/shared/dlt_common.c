@@ -1350,9 +1350,11 @@ DltReturnValue dlt_message_header_flags_v2(DltMessageV2* msg, char* text, size_t
         if ((DLT_IS_HTYP2_WTGS(msg->baseheaderv2->htyp2)) && (msg->extendedheaderv2.notg != 0)) {
             for (int i = 0; i < msg->extendedheaderv2.notg; i++) {
                 size_t taglen = msg->extendedheaderv2.tag[i].taglen;
+                if (taglen >= sizeof(msg->extendedheaderv2.tag[i].tagname))
+                    taglen = sizeof(msg->extendedheaderv2.tag[i].tagname) - 1;
                 if ((size_t)currtextlength + taglen + 2 > textlength)
                     return DLT_RETURN_ERROR;
-                memcpy(text + currtextlength, msg->extendedheaderv2.tag[i].tagname, taglen + 1);
+                memcpy(text + currtextlength, msg->extendedheaderv2.tag[i].tagname, taglen);
                 currtextlength = currtextlength + (int)taglen;
                 snprintf(text + currtextlength, textlength - (size_t)currtextlength, " ");
                 currtextlength++;
@@ -2029,6 +2031,11 @@ int dlt_message_read_v2(DltMessageV2* msg, uint8_t* buffer, unsigned int length,
 
     /* calculate complete size of headers without storage header */
     msg->headersizev2 = (int32_t)(msg->baseheadersizev2 + msg->baseheaderextrasizev2 + msg->extendedheadersizev2);
+    if (msg->headersizev2 < 0 || (unsigned int)msg->headersizev2 > length) {
+        dlt_vlog(LOG_WARNING, "Plausibility check failed. Header size %d exceeds buffer length %u!\n",
+                 msg->headersizev2, length);
+        return DLT_MESSAGE_ERROR_SIZE;
+    }
 
     if (msg->headerbufferv2) {
         free(msg->headerbufferv2);
@@ -2557,8 +2564,8 @@ DltReturnValue dlt_message_get_extendedparameters_from_recievedbuffer_v2(
             /* Copy tag name into fixed-size buffer inside DltTag and NULL-terminate. */
             size_t tlen = msg->extendedheaderv2.tag[j].taglen;
             if (tlen >= DLT_V2_ID_SIZE) {
-                /* truncate if too long */
-                DLT_V2_CHECK_BOUNDS(pntroffset + 1, DLT_V2_ID_SIZE - 1);
+                /* Validate the full wire length, then truncate the stored name. */
+                DLT_V2_CHECK_BOUNDS(pntroffset + 1, tlen);
                 memcpy(msg->extendedheaderv2.tag[j].tagname, buffer + pntroffset + 1, DLT_V2_ID_SIZE - 1);
                 msg->extendedheaderv2.tag[j].tagname[DLT_V2_ID_SIZE - 1] = '\0';
             } else {
