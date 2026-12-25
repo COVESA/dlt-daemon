@@ -1225,6 +1225,7 @@ void dlt_clean_string(char* text, int length);
  * @return negative value if there was an error
  */
 DltReturnValue dlt_filter_init(DltFilter* filter, int verbose);
+DltReturnValue dlt_filter_init_v2(DltFilter* filter, int verbose);
 
 /**
  * Free the used memory by the organising structure of filter.
@@ -1612,6 +1613,7 @@ DltReturnValue dlt_file_init_v2(DltFile* file, int verbose);
  * @return negative value if there was an error
  */
 DltReturnValue dlt_file_set_filter(DltFile* file, DltFilter* filter, int verbose);
+DltReturnValue dlt_file_set_filter_v2(DltFile* file, DltFilter* filter, int verbose);
 
 /**
  * Initialising loading a DLT file.
@@ -1621,6 +1623,7 @@ DltReturnValue dlt_file_set_filter(DltFile* file, DltFilter* filter, int verbose
  * @return negative value if there was an error
  */
 DltReturnValue dlt_file_open(DltFile* file, const char* filename, int verbose);
+DltReturnValue dlt_file_open_v2(DltFile* file, const char* filename, int verbose);
 
 /**
  * This function reads DLT file and parse DLT message one by one.

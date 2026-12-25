@@ -109,6 +109,7 @@ int dlt_control_deinit(void);
  * @return negative value if there was an error
  */
 DltReturnValue dlt_json_filter_load(DltFilter* filter, const char* filename, int verbose);
+DltReturnValue dlt_json_filter_load_v2(DltFilter* filter, const char* filename, int verbose);
 /**
  * Save filter in json format to file.
  * @param filter pointer to structure of organising DLT filter
@@ -117,5 +118,6 @@ DltReturnValue dlt_json_filter_load(DltFilter* filter, const char* filename, int
  * @return negative value if there was an error
  */
 DltReturnValue dlt_json_filter_save(DltFilter* filter, const char* filename, int verbose);
+DltReturnValue dlt_json_filter_save_v2(DltFilter* filter, const char* filename, int verbose);
 #endif
 #endif
