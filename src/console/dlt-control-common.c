@@ -954,4 +954,12 @@ DltReturnValue dlt_json_filter_save(DltFilter* filter, const char* filename, int
     return DLT_RETURN_OK;
 }
 #endif /* __QNX__ */
+DltReturnValue dlt_json_filter_save_v2(DltFilter* filter, const char* filename, int verbose)
+{
+    return dlt_json_filter_save(filter, filename, verbose);
+}
+DltReturnValue dlt_json_filter_load_v2(DltFilter* filter, const char* filename, int verbose)
+{
+    return dlt_json_filter_load(filter, filename, verbose);
+}
 #endif /* EXTENDED_FILTERING */
