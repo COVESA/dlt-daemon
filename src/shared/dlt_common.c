@@ -453,6 +453,11 @@ DltReturnValue dlt_filter_init(DltFilter* filter, int verbose)
     return DLT_RETURN_OK;
 }
 
+DltReturnValue dlt_filter_init_v2(DltFilter* filter, int verbose)
+{
+    return dlt_filter_init(filter, verbose);
+}
+
 DltReturnValue dlt_filter_free(DltFilter* filter, int verbose)
 {
     PRINT_FUNCTION_VERBOSE(verbose);
@@ -2668,6 +2673,11 @@ DltReturnValue dlt_file_set_filter(DltFile* file, DltFilter* filter, int verbose
     return DLT_RETURN_OK;
 }
 
+DltReturnValue dlt_file_set_filter_v2(DltFile* file, DltFilter* filter, int verbose)
+{
+    return dlt_file_set_filter(file, filter, verbose);
+}
+
 DltReturnValue dlt_file_read_header(DltFile* file, int verbose)
 {
     PRINT_FUNCTION_VERBOSE(verbose);
@@ -2951,6 +2961,10 @@ DltReturnValue dlt_file_open(DltFile* file, const char* filename, int verbose)
     return DLT_RETURN_OK;
 }
 
+DltReturnValue dlt_file_open_v2(DltFile* file, const char* filename, int verbose)
+{
+    return dlt_file_open(file, filename, verbose);
+}
 DltReturnValue dlt_file_read(DltFile* file, int verbose)
 {
     long* ptr;
