@@ -161,6 +161,50 @@ TEST(t_dlt_logstorage_free, normal)
     free(data);
 }
 
+TEST(t_dlt_logstorage_free, releases_cache_size)
+{
+    const int strategies[] = {DLT_LOGSTORAGE_SYNC_ON_DEMAND, DLT_LOGSTORAGE_SYNC_ON_SPECIFIC_SIZE};
+    char key[DLT_OFFLINE_LOGSTORAGE_MAX_KEY_LEN] = {1};
+    char path[] = "/tmp";
+    const unsigned int old_cache_max = g_logstorage_cache_max;
+    const unsigned int old_cache_size = g_logstorage_cache_size;
+
+    for (int strategy : strategies) {
+        DltLogStorageFilterConfig data;
+        memset(&data, 0, sizeof(data));
+        data.file_size = 100;
+        data.specific_size = 50;
+        data.sync = strategy;
+        dlt_logstorage_filter_set_strategy(&data, strategy);
+
+        const unsigned int expected_size =
+            (strategy == DLT_LOGSTORAGE_SYNC_ON_SPECIFIC_SIZE) ? data.specific_size : data.file_size;
+
+        /* room for one cache only: a second cycle fails if the first is still accounted for */
+        g_logstorage_cache_size = 0;
+        g_logstorage_cache_max = expected_size + (unsigned int)sizeof(DltLogStorageCacheFooter);
+
+        for (int cycle = 0; cycle < 3; cycle++) {
+            DltLogStorage handle;
+            DltNewestFileName newest_info;
+            memset(&handle, 0, sizeof(handle));
+            memset(&newest_info, 0, sizeof(newest_info));
+
+            ASSERT_EQ(DLT_RETURN_OK, dlt_logstorage_list_add(key, 1, &data, &handle.config_list));
+            EXPECT_EQ(
+                DLT_RETURN_OK,
+                dlt_logstorage_prepare_msg_cache(handle.config_list->data, &handle.uconfig, path, 1, &newest_info));
+            EXPECT_EQ(g_logstorage_cache_max, g_logstorage_cache_size);
+
+            dlt_logstorage_free(&handle, 0);
+            EXPECT_EQ(0u, g_logstorage_cache_size);
+        }
+    }
+
+    g_logstorage_cache_max = old_cache_max;
+    g_logstorage_cache_size = old_cache_size;
+}
+
 /* Begin Method: dlt_logstorage::t_dlt_logstorage_count_ids*/
 TEST(t_dlt_logstorage_count_ids, normal)
 {
