@@ -8,6 +8,9 @@ extern "C" {
 #include "dlt-daemon.h"
 }
 
+#define PWD_LEN 100
+#define BINARY_FILE_NAME "/testfile_extended.dlt"
+#define JSON_FILTER_NAME "/tesfilter.json"
 /* Begin Method: dlt_common::dlt_message_print_ascii with json filter*/
 TEST(t_dlt_message_print_ascii_with_json_filter, normal)
 {
@@ -16,15 +19,15 @@ TEST(t_dlt_message_print_ascii_with_json_filter, normal)
     static char text[DLT_DAEMON_TEXTSIZE];
 
     /* Get PWD so file can be used*/
-    char pwd[100];
-    char openfile[114];
+    char pwd[PWD_LEN];
+    char openfile[PWD_LEN -1 + sizeof(BINARY_FILE_NAME)];
 
     /* ignore returned value from getcwd */
-    if (getcwd(pwd, 100) == NULL) { }
+    if (getcwd(pwd, PWD_LEN) == NULL) { }
 
-    char openfilter[117];
-    sprintf(openfile, "%s/testfile_extended.dlt", pwd);
-    sprintf(openfilter, "%s/testfilter.json", pwd);
+    char openfilter[PWD_LEN + sizeof(JSON_FILTER_NAME)];
+    sprintf(openfile, "%s" BINARY_FILE_NAME, pwd);
+    sprintf(openfilter, "%s" JSON_FILTER_NAME, pwd);
     /*---------------------------------------*/
 
     /* Normal Use-Case, expect 0 */
@@ -69,20 +72,20 @@ TEST(t_dlt_message_print_ascii_with_json_filter, normal)
 /* Begin Method: dlt_common::dlt_message_print_ascii with json filter*/
 TEST(t_dlt_message_print_ascii_with_json_filter_v2, normal)
 {
-    DltFileV2 file;
+    DltFile file;
     DltFilter filter;
     static char text[DLT_DAEMON_TEXTSIZE];
 
     /* Get PWD so file can be used*/
-    char pwd[100];
-    char openfile[114];
+    char pwd[PWD_LEN];
+    char openfile[PWD_LEN  + sizeof(BINARY_FILE_NAME)];
 
     /* ignore returned value from getcwd */
-    if (getcwd(pwd, 100) == NULL) { }
+    if (getcwd(pwd, PWD_LEN) == NULL) { }
 
-    char openfilter[117];
-    sprintf(openfile, "%s/testfile_extended.dlt", pwd);
-    sprintf(openfilter, "%s/testfilter.json", pwd);
+    char openfilter[PWD_LEN + sizeof(JSON_FILTER_NAME)];
+    sprintf(openfile, "%s" BINARY_FILE_NAME, pwd);
+    sprintf(openfilter, "%s" JSON_FILTER_NAME, pwd);
     /*---------------------------------------*/
 
     /* Normal Use-Case, expect 0 */
@@ -110,16 +113,16 @@ TEST(t_dlt_message_print_ascii_with_json_filter_v2, normal)
     EXPECT_EQ(20, filter.payload_min[2]);
     EXPECT_EQ(50, filter.payload_max[2]);
 
-    while (dlt_file_read_v2(&file, 0) >= 0) { }
+    while (dlt_file_read(&file, 0) >= 0) { }
 
     for (int i = 0; i < file.counter; i++) {
         EXPECT_LE(DLT_RETURN_OK, dlt_file_message(&file, i, 0));
-        EXPECT_LE(DLT_RETURN_OK, dlt_message_print_ascii_v2(&file.msg, text, DLT_DAEMON_TEXTSIZE, 0));
+        EXPECT_LE(DLT_RETURN_OK, dlt_message_print_ascii_v2(&file.msgv2, text, DLT_DAEMON_TEXTSIZE, 0));
     }
 
     for (int i = 0; i < file.counter; i++) {
         EXPECT_LE(DLT_RETURN_OK, dlt_file_message(&file, i, 0));
-        EXPECT_LE(DLT_RETURN_OK, dlt_message_print_ascii_v2(&file.msg, text, DLT_DAEMON_TEXTSIZE, 1));
+        EXPECT_LE(DLT_RETURN_OK, dlt_message_print_ascii_v2(&file.msgv2, text, DLT_DAEMON_TEXTSIZE, 1));
     }
 
     EXPECT_LE(DLT_RETURN_OK, dlt_file_free_v2(&file, 0));
