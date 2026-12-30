@@ -163,7 +163,8 @@ TEST(t_dlt_logstorage_free, normal)
 
 TEST(t_dlt_logstorage_free, releases_cache_size)
 {
-    const int strategies[] = {DLT_LOGSTORAGE_SYNC_ON_DEMAND, DLT_LOGSTORAGE_SYNC_ON_SPECIFIC_SIZE};
+    const int strategies[] = {
+        DLT_LOGSTORAGE_SYNC_ON_DEMAND, DLT_LOGSTORAGE_SYNC_ON_SPECIFIC_SIZE, DLT_LOGSTORAGE_SYNC_ON_DEVICE_DISCONNECT};
     char key[DLT_OFFLINE_LOGSTORAGE_MAX_KEY_LEN] = {1};
     char path[] = "/tmp";
     const unsigned int old_cache_max = g_logstorage_cache_max;
