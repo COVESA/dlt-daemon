@@ -89,8 +89,16 @@ DLT_STATIC void dlt_logstorage_filter_config_free(DltLogStorageFilterConfig* dat
 #endif
 
     if (data->cache != NULL) {
+        unsigned int cache_size = data->file_size;
+
+        if (DLT_OFFLINE_LOGSTORAGE_IS_STRATEGY_SET(data->sync, DLT_LOGSTORAGE_SYNC_ON_SPECIFIC_SIZE) > 0)
+            cache_size = data->specific_size;
+
         free(data->cache);
         data->cache = NULL;
+
+        /* give back the size reserved in dlt_logstorage_prepare_msg_cache() */
+        g_logstorage_cache_size -= (unsigned int)(cache_size + sizeof(DltLogStorageCacheFooter));
     }
 
     n = data->records;
