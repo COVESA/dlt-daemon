@@ -3317,7 +3317,9 @@ static DltReturnValue dlt_user_log_write_sized_string_utils_attr(
         log->size += (int32_t)sizeof(uint32_t);
     }
 
-    memcpy(log->buffer + log->size, &arg_size, sizeof(uint16_t));
+    /* Copy as uint16_t: memcpy of the first 2 bytes of a size_t is wrong on big-endian */
+    const uint16_t arg_size16 = (uint16_t)arg_size;
+    memcpy(log->buffer + log->size, &arg_size16, sizeof(uint16_t));
     log->size += (int32_t)sizeof(uint16_t);
 
     if (is_verbose_mode(dlt_user.verbose_mode, log)) {

@@ -516,10 +516,10 @@ TEST(t_dlt_gateway_parse_get_log_info, normal)
     DltGateway gateway;
     DltMessage msg;
     char ecuid[] = "ECU2";
-    uint32_t sid = DLT_SERVICE_ID_GET_LOG_INFO;
+    uint32_t sid = DLT_HTOLE_32(DLT_SERVICE_ID_GET_LOG_INFO);
     uint8_t status = 7;
-    uint16_t count_app_ids = 1;
-    uint16_t count_context_ids = 1;
+    uint16_t count_app_ids = DLT_HTOLE_16(1);
+    uint16_t count_context_ids = DLT_HTOLE_16(1);
     const char* apid = "LOG";
     const char* ctid = "TEST";
     const char* com = "remo";
@@ -570,14 +570,14 @@ TEST(t_dlt_gateway_parse_get_log_info, normal)
     memcpy(msg.databuffer + offset, &trace_status, sizeof(int8_t));
     offset += static_cast<int>(sizeof(int8_t));
 
-    len_con = static_cast<uint16_t>(strlen(context_description));
+    len_con = DLT_HTOLE_16(static_cast<uint16_t>(strlen(context_description)));
     memcpy(msg.databuffer + offset, &len_con, sizeof(uint16_t));
     offset += static_cast<int>(sizeof(uint16_t));
 
     memcpy(msg.databuffer + offset, context_description, strlen(context_description));
     offset += static_cast<int>(strlen(context_description));
 
-    len_app = static_cast<uint16_t>(strlen(app_description));
+    len_app = DLT_HTOLE_16(static_cast<uint16_t>(strlen(app_description)));
     memcpy(msg.databuffer + offset, &len_app, sizeof(uint16_t));
     offset += static_cast<int>(sizeof(uint16_t));
 

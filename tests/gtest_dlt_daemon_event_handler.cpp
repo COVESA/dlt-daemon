@@ -309,7 +309,7 @@ TEST(t_dlt_event_handler_unregister_connection, normal)
 /* Begin Method: dlt_daemon_connections::dlt_connection_create*/
 TEST(t_dlt_connection_create, normal)
 {
-    int fd = 100;
+    int fd = socket(AF_UNIX, SOCK_STREAM, 0);
     int ret = 0;
     DltDaemonLocal daemon_local;
 
@@ -321,6 +321,7 @@ TEST(t_dlt_connection_create, normal)
     EXPECT_EQ(DLT_RETURN_OK, ret);
 
     dlt_event_handler_unregister_connection(&daemon_local.pEvent, &daemon_local, fd);
+    close(fd);
 
     free(daemon_local.pEvent.pfd);
 }
