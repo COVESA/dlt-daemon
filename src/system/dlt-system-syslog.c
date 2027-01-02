@@ -50,7 +50,6 @@
 #include <string.h>
 #include <errno.h>
 
-#include <systemd/sd-journal.h>
 #include <poll.h>
 
 #include "dlt-system.h"

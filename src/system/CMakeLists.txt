@@ -19,7 +19,15 @@ endif(WITH_SYSTEMD_WATCHDOG OR WITH_SYSTEMD OR WITH_SYSTEMD_JOURNAL)
 
 set(dlt_system_SRCS dlt-system.c dlt-system-options.c dlt-system-process-handling.c
        dlt-system-logfile.c dlt-system-processes.c dlt-system-shell.c
-       dlt-system-syslog.c dlt-system-watchdog.c dlt-system-journal.c)
+       dlt-system-syslog.c)
+
+if(WITH_SYSTEMD_WATCHDOG)
+    list(APPEND dlt_system_SRCS dlt-system-watchdog.c)
+endif()
+
+if(WITH_SYSTEMD_JOURNAL)
+    list(APPEND dlt_system_SRCS dlt-system-journal.c)
+endif()
 
 if(WITH_DLT_FILETRANSFER)
   set(dlt_system_SRCS ${dlt_system_SRCS} dlt-system-filetransfer.c)

@@ -47,12 +47,16 @@
 
 #include <unistd.h>
 #include <stdlib.h>
+#include <string.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/wait.h>
 #include <limits.h>
 
-#include <systemd/sd-journal.h>
+#if !defined(DLT_SYSTEMD_JOURNAL_ENABLE)
+/* Only an opaque pointer is needed for the shared cleanup path. */
+typedef struct sd_journal sd_journal;
+#endif
 #include <poll.h>
 #include <sys/timerfd.h>
 #include <time.h>
@@ -140,7 +144,7 @@ void cleanup_processes(
 #else
     // silence warnings
     (void)j;
-    (void)journalPollFd->fd;
+    (void)journalPollFd;
 #endif
 
     // Logfile cleanup
@@ -225,8 +229,10 @@ void start_dlt_system_processes(DltSystemConfiguration* config)
     uint8_t fdType[MAX_FD_NUMBER];        // Holds corresponding enum for process identification
 
     for (int cnt = 0; cnt < MAX_FD_NUMBER; cnt++) {
-        pollfd[cnt].fd = 0;
+        pollfd[cnt].fd = -1;  // poll ignores unused descriptors
         pollfd[cnt].events = 0;
+        pollfd[cnt].revents = 0;
+        fdType[cnt] = fdType_unused;
     }
 
     // init FD for LogFile and LogProcesses
