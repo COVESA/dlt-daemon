@@ -116,14 +116,17 @@ void logfile_fd_handler(void* v_conf)
         if (conf->LogFile.Mode[i] == SEND_MODE_OFF)
             continue;
 
-        if (logfile_delays[i] <= 0) {
-            send_file(&(conf->LogFile), i);
-            logfile_delays[i] = conf->LogFile.TimeDelay[i];
-
-            if (conf->LogFile.Mode[i] == SEND_MODE_ONCE)
-                conf->LogFile.Mode[i] = SEND_MODE_OFF;
-        } else {
+        if (logfile_delays[i] > 0) {
             logfile_delays[i]--;
+            /* Regular logging is due on the tick that reaches zero. Preserve the startup-only delay. */
+            if (logfile_delays[i] > 0 || conf->LogFile.Mode[i] != SEND_MODE_ON)
+                continue;
         }
+
+        send_file(&(conf->LogFile), i);
+        logfile_delays[i] = conf->LogFile.TimeDelay[i];
+
+        if (conf->LogFile.Mode[i] == SEND_MODE_ONCE)
+            conf->LogFile.Mode[i] = SEND_MODE_OFF;
     }
 }
