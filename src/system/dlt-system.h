@@ -54,7 +54,9 @@
 #ifndef DLT_SYSTEM_H_
 #define DLT_SYSTEM_H_
 
+#if defined(DLT_SYSTEMD_JOURNAL_ENABLE)
 #include <systemd/sd-journal.h>
+#endif
 #include <poll.h>
 
 /* DLT related includes. */
@@ -94,6 +96,7 @@ enum fdType {
     fdType_filetransfer,
     fdType_timer,
     fdType_watchdog,
+    fdType_unused,
 };
 
 /**
@@ -207,7 +210,9 @@ int register_watchdog_fd(struct pollfd* pollfd, int fdcnt);
 int init_filetransfer_dirs(DltSystemConfiguration* config);
 void logfile_init(void* v_conf);
 void logprocess_init(void* v_conf);
+#if defined(DLT_SYSTEMD_JOURNAL_ENABLE)
 void register_journal_fd(sd_journal** j, struct pollfd* pollfd, int i, DltSystemConfiguration* config);
+#endif
 int register_syslog_fd(struct pollfd* pollfd, int i, DltSystemConfiguration* config);
 
 /* Routines that are called, when a fd event was raised. */
@@ -219,6 +224,7 @@ void watchdog_fd_handler(int fd, int* received_message_since_last_watchdog_inter
 #else
 void watchdog_fd_handler(int fd);
 #endif
+#if defined(DLT_SYSTEMD_JOURNAL_ENABLE)
 void journal_fd_handler(sd_journal* j, DltSystemConfiguration* config);
 struct journal_fd_params {
     volatile uint8_t* quit;
@@ -227,6 +233,7 @@ struct journal_fd_params {
     DltSystemConfiguration* config;
 };
 void* journal_thread(void* journalParams);
+#endif
 void syslog_fd_handler(int syslogSock);
 
 #endif /* DLT_SYSTEM_H_ */
